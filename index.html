@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B1B1D" />
+  <title>Team Bertassoli · Treino & Evolução</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --surface: #1B1B1D;
+      --surface-2: #252529;
+      --border: #323238;
+      --sand: #F4F0EA;
+      --muted: #A1A1AA;
+      --accent: #FF5A1F;
+      --accent-soft: rgba(255, 90, 31, 0.16);
+      --ok: #22C55E;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--sand);
+      padding-bottom: 118px;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(27, 27, 29, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--accent); padding: 12px 14px 10px;
+    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-b {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--accent); color: #fff; font-weight: 900; font-size: 18px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .title-txt { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+    .sub-txt { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-sm {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--sand);
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .tabs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
+    .tab-btn {
+      flex: 1; min-width: 56px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); padding: 9px 6px; border-radius: 10px;
+      font-weight: 800; font-size: 11px; cursor: pointer; text-align: center; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    main { max-width: 520px; margin: 0 auto; padding: 12px; }
+    .session-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px;
+    }
+    .week-chip {
+      background: var(--accent-soft); color: var(--accent);
+      padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 11px;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 10px; overflow: hidden;
+    }
+    .card.open { border-color: rgba(255, 90, 31, 0.65); }
+    .card-head {
+      padding: 13px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .card-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ord-pill {
+      background: var(--surface-2); color: var(--accent);
+      font-weight: 900; font-size: 12px; padding: 6px 8px; border-radius: 8px; flex-shrink: 0;
+    }
+    .ex-title { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .chev { color: var(--muted); font-size: 13px; transition: transform 0.2s; flex-shrink: 0; }
+    .card.open .chev { transform: rotate(180deg); color: var(--accent); }
+
+    .card-body { display: none; padding: 0 12px 14px; border-top: 1px solid var(--border); }
+    .card.open .card-body { display: block; }
+
+    .prep-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .prep-tag {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; color: var(--sand);
+    }
+    .prep-tag span { color: var(--accent); }
+
+    .obs-note {
+      margin-top: 8px; padding: 8px 10px; background: var(--surface-2);
+      border-left: 3px solid var(--accent); border-radius: 6px; font-size: 12px; color: var(--sand); line-height: 1.35;
+    }
+
+    .quick-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+    .btn-repeat {
+      background: var(--accent-soft); border: 1px solid rgba(255, 90, 31, 0.45);
+      color: var(--accent); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .grid-hdr {
+      display: grid; grid-template-columns: 38px 1fr 1fr 42px; gap: 6px;
+      margin-top: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+      font-size: 10px; font-weight: 800; color: var(--muted); text-align: center;
+    }
+    .set-row { display: grid; grid-template-columns: 38px 1fr 1fr 42px; gap: 6px; align-items: center; margin-top: 8px; }
+    .s-num {
+      height: 42px; border-radius: 9px; background: var(--surface-2);
+      display: grid; place-items: center; font-weight: 900; font-size: 13px;
+    }
+    input.in-box {
+      width: 100%; height: 42px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; color: #fff; font-size: 15px; font-weight: 800; text-align: center; outline: none;
+    }
+    input.in-box:focus { border-color: var(--accent); }
+    .btn-ok {
+      width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 17px; font-weight: 900;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .btn-ok.done { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+
+    /* Evolução tab styles */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .kpi-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 900; color: var(--sand); margin-top: 4px; }
+    .kpi-val.acc { color: var(--accent); }
+
+    .ev-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    }
+    .ev-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .ev-name { font-size: 14px; font-weight: 800; }
+    .ev-delta { font-size: 12px; font-weight: 900; color: var(--ok); }
+    .ev-delta.neg { color: #F87171; }
+    .ev-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 8px; text-align: center; background: var(--surface-2);
+      padding: 8px; border-radius: 8px; font-size: 11px;
+    }
+    .ev-row small { display: block; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .ev-row strong { font-size: 12px; }
+
+    .chart-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+    }
+    .bar-row { margin-top: 8px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+    .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .timer-float {
+      position: fixed; left: 12px; right: 12px; bottom: 68px; max-width: 496px; margin: 0 auto;
+      background: #222227; border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px;
+      display: none; align-items: center; justify-content: space-between; z-index: 40;
+    }
+    .timer-float.show { display: flex; }
+    .timer-num { font-size: 20px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .cta-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(18, 18, 20, 0.96); border-top: 1px solid var(--border); padding: 10px 12px; z-index: 35;
+    }
+    .btn-save {
+      width: 100%; max-width: 496px; margin: 0 auto; display: block; height: 48px;
+      background: var(--accent); border: none; border-radius: 12px; color: #fff;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+    .btn-save:disabled { opacity: 0.55; }
+
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--ok); color: #07130A; font-weight: 900; font-size: 12px;
+      padding: 9px 16px; border-radius: 999px; display: none; z-index: 70;
+    }
+    .toast.show { display: block; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; place-items: center; padding: 16px; z-index: 60;
+    }
+    .modal-bg.show { display: grid; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 15px; }
+    .modal p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .modal input {
+      width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 9px; color: #fff; font-size: 12px; margin-bottom: 10px;
+    }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <div class="badge-b">B</div>
+        <div style="min-width:0;">
+          <div class="title-txt">Team Bertassoli</div>
+          <div class="sub-txt" id="subHeader">Modo Demonstração · Ficha Privada</div>
+        </div>
+      </div>
+      <button class="btn-sm" onclick="openCfg()">⚙ Link</button>
+    </div>
+    <div class="tabs" id="tabsBar"></div>
+  </header>
+
+  <main id="mainContent"></main>
+
+  <div class="timer-float" id="timerFloat">
+    <div>
+      <div style="font-size:10px;color:var(--muted);font-weight:800;">DESCANSO</div>
+      <div class="timer-num" id="timerTxt">02:00</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-sm" onclick="addSec(15)">+15s</button>
+      <button class="btn-sm" onclick="stopTimer()">Fechar</button>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="btn-save" id="btnSave" onclick="saveWorkout()">SALVAR SEMANA NA FICHA</button>
+  </div>
+
+  <div class="toast" id="toast">Salvo!</div>
+
+  <div class="modal-bg" id="cfgModal">
+    <div class="modal">
+      <h3>Configurar Ficha Privada do Aluno</h3>
+      <p>Cole a <strong>URL /exec</strong> da sua ponte única e o <strong>ID da planilha do aluno</strong> (ou abra direto com <code>?api=...&amp;id=...</code>).</p>
+      <input type="url" id="inApi" placeholder="https://script.google.com/macros/s/.../exec" />
+      <input type="text" id="inSheetId" placeholder="ID da planilha do aluno" />
+      <div class="modal-btns">
+        <button class="btn-sm" onclick="closeCfg()">Cancelar</button>
+        <button class="btn-sm" style="background:var(--accent);border-color:var(--accent);color:#fff;" onclick="applyCfg()">Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEMO = {
+      ok: true,
+      aluno: "Aluno Teste",
+      objetivo: "Hipertrofia",
+      semanaTexto: "1 de 4",
+      treinos: {
+        A: {
+          id: "A", titulo: "TREINO A", dia: "Segunda", foco: "Peito & Ombros",
+          exercicios: [
+            {
+              rowTreino: 5, rowCargas: 6, ordem: "A1",
+              nome: "Supino Inclinado Máquina", alvo: "Peitoral Superior",
+              preparo: "Aquec. + Reconh.", seriesValidas: 3, reps: "6–9", rir: "RIR 0–1",
+              descansoSeg: 150, obs: "Pausa de 1s no alongamento sem perder tensão.",
+              baseAnterior: 80, maiorCarga: 85, semanaAtiva: 1,
+              setsAtuais: [{ kg: 80, reps: 9 }, { kg: 85, reps: 7 }, { kg: "", reps: "" }],
+              setsAnteriores: null
+            }
+          ]
+        }
+      },
+      evolucao: [
+        { exercicio: "Supino Inclinado Máquina", grupo: "Peitoral Superior", cargaInicial: 80, cargaAtual: 85, maiorCarga: 85, progKg: 5, progPct: 0.0625, rm1Est: 104.8 }
+      ]
+    };
+
+    const qp = new URLSearchParams(location.search);
+    let st = {
+      apiUrl: qp.get("api") || localStorage.getItem("tb_v6_api") || "",
+      sheetId: qp.get("id") || localStorage.getItem("tb_v6_sid") || "",
+      data: DEMO,
+      tab: "A",
+      open: { "A-0": true },
+      vals: {},
+      done: {},
+      tId: null,
+      tLeft: 0
+    };
+
+    function roundHalf(x) { return Math.round(x * 2) / 2; }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function openCfg() {
+      document.getElementById("inApi").value = st.apiUrl;
+      document.getElementById("inSheetId").value = st.sheetId;
+      document.getElementById("cfgModal").classList.add("show");
+    }
+    function closeCfg() { document.getElementById("cfgModal").classList.remove("show"); }
+    function applyCfg() {
+      st.apiUrl = document.getElementById("inApi").value.trim();
+      st.sheetId = document.getElementById("inSheetId").value.trim();
+      localStorage.setItem("tb_v6_api", st.apiUrl);
+      localStorage.setItem("tb_v6_sid", st.sheetId);
+      closeCfg();
+      loadData();
+    }
+
+    function jsonp(url, sid) {
+      return new Promise((resolve, reject) => {
+        const cb = "tb_fn_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        const sep = url.indexOf("?") >= 0 ? "&" : "?";
+        const full = `${url}${sep}callback=${cb}${sid ? "&id=" + encodeURIComponent(sid) : ""}`;
+        const sc = document.createElement("script");
+        const tm = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 12000);
+        function cleanup() { clearTimeout(tm); delete window[cb]; if (sc.parentNode) sc.parentNode.removeChild(sc); }
+        window[cb] = (res) => { cleanup(); resolve(res); };
+        sc.onerror = () => { cleanup(); reject(new Error("script_err")); };
+        sc.src = full;
+        document.body.appendChild(sc);
+      });
+    }
+
+    async function loadData() {
+      if (!st.apiUrl) { render(); return; }
+      try {
+        document.getElementById("subHeader").textContent = "Carregando ficha...";
+        const res = await jsonp(st.apiUrl, st.sheetId);
+        if (res && res.ok && res.treinos) {
+          st.data = res;
+          st.vals = {};
+          st.done = {};
+          const keys = Object.keys(res.treinos);
+          if (keys.length && st.tab !== "EVOLUCAO" && !res.treinos[st.tab]) st.tab = keys[0];
+
+          keys.forEach(k => {
+            (res.treinos[k].exercicios || []).forEach(ex => {
+              for (let s = 0; s < ex.seriesValidas; s++) {
+                const cur = (ex.setsAtuais && ex.setsAtuais[s]) ? ex.setsAtuais[s] : { kg: "", reps: "" };
+                st.vals[`${ex.rowCargas}-${s}`] = {
+                  kg: cur.kg !== "" ? String(cur.kg) : "",
+                  reps: cur.reps !== "" ? String(cur.reps) : ""
+                };
+              }
+            });
+          });
+
+          st.open = {};
+          st.open[`${st.tab}-0`] = true;
+          render();
+          toast("Ficha sincronizada");
+        } else {
+          document.getElementById("subHeader").textContent = "Verifique URL / ID da ficha";
+        }
+      } catch (e) {
+        document.getElementById("subHeader").textContent = "Falha ao conectar na ficha";
+      }
+    }
+
+    function toggleCard(key) { st.open[key] = !st.open[key]; render(); }
+
+    function setVal(rowCg, sIdx, field, v) {
+      const k = `${rowCg}-${sIdx}`;
+      if (!st.vals[k]) st.vals[k] = { kg: "", reps: "" };
+      st.vals[k][field] = v;
+      if (field === "kg") render();
+    }
+
+    function repeatPrev(ex) {
+      for (let s = 0; s < ex.seriesValidas; s++) {
+        const k = `${ex.rowCargas}-${s}`;
+        const prev = s > 0 ? st.vals[`${ex.rowCargas}-${s - 1}`] : null;
+        const ant = (ex.setsAnteriores && ex.setsAnteriores[s]) ? ex.setsAnteriores[s] : null;
+        const kgSug = (prev && prev.kg) ? prev.kg : ((ant && ant.kg !== "") ? String(ant.kg) : (ex.baseAnterior ? String(ex.baseAnterior) : ""));
+        const rpSug = (prev && prev.reps) ? prev.reps : ((ant && ant.reps !== "") ? String(ant.reps) : "");
+        st.vals[k] = { kg: kgSug, reps: rpSug };
+      }
+      render();
+      toast("Referência aplicada");
+    }
+
+    function toggleDone(k, restSec) {
+      st.done[k] = !st.done[k];
+      if (st.done[k] && restSec > 0) startTimer(restSec);
+      render();
+    }
+
+    function startTimer(sec) {
+      clearInterval(st.tId);
+      st.tLeft = sec;
+      document.getElementById("timerFloat").classList.add("show");
+      drawTimer();
+      st.tId = setInterval(() => {
+        st.tLeft--;
+        if (st.tLeft <= 0) {
+          stopTimer();
+          if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+          toast("Descanso concluído!");
+        } else {
+          drawTimer();
+        }
+      }, 1000);
+    }
+    function addSec(d) { st.tLeft = Math.max(0, st.tLeft + d); drawTimer(); }
+    function stopTimer() { clearInterval(st.tId); document.getElementById("timerFloat").classList.remove("show"); }
+    function drawTimer() {
+      const m = String(Math.floor(st.tLeft / 60)).padStart(2, "0");
+      const s = String(st.tLeft % 60).padStart(2, "0");
+      document.getElementById("timerTxt").textContent = `${m}:${s}`;
+    }
+
+    function maxKgEx(ex) {
+      let m = Number(ex.maiorCarga) || Number(ex.baseAnterior) || 0;
+      for (let s = 0; s < ex.seriesValidas; s++) {
+        const v = st.vals[`${ex.rowCargas}-${s}`];
+        const n = v && Number(v.kg);
+        if (n && n > m) m = n;
+      }
+      return m;
+    }
+
+    function computeEvolucaoFallback() {
+      if (st.data.evolucao && st.data.evolucao.length > 0) return st.data.evolucao;
+      const list = [];
+      Object.keys(st.data.treinos || {}).forEach(k => {
+        (st.data.treinos[k].exercicios || []).forEach(ex => {
+          const ini = Number(ex.baseAnterior) || 0;
+          let curMax = ini;
+          let best1rm = 0;
+          (ex.semanas || []).forEach(sem => {
+            (sem || []).forEach(s => {
+              const kg = Number(s.kg);
+              const rp = Number(s.reps);
+              if (kg > curMax) curMax = kg;
+              if (kg > 0 && rp > 0) {
+                const rm = kg * (1 + rp / 30);
+                if (rm > best1rm) best1rm = rm;
+              }
+            });
+          });
+          if (ini > 0 || curMax > 0) {
+            list.push({
+              exercicio: ex.nome,
+              grupo: ex.alvo,
+              cargaInicial: ini,
+              cargaAtual: curMax,
+              maiorCarga: curMax,
+              progKg: curMax - ini,
+              progPct: ini > 0 ? (curMax - ini) / ini : 0,
+              rm1Est: best1rm > 0 ? best1rm : null
+            });
+          }
+        });
+      });
+      return list;
+    }
+
+    function renderEvolucao() {
+      const evList = computeEvolucaoFallback();
+      const validIni = evList.filter(x => typeof x.cargaInicial === "number").length;
+      const pcts = evList.map(x => x.progPct).filter(x => typeof x.progPct === "number");
+      const avgPct = pcts.length ? (pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+      const rms = evList.map(x => x.rm1Est).filter(x => typeof x.rm1Est === "number");
+      const maxRm = rms.length ? Math.max(...rms) : 0;
+      const maxCargaGlobal = Math.max(1, ...evList.map(x => Number(x.maiorCarga) || 0));
+
+      let html = `
+        <div class="session-banner">
+          <div>
+            <strong>EVOLUÇÃO DE CARGAS</strong>
+            <div style="color:var(--muted);margin-top:2px;">1RM estimada: Carga × (1 + Reps / 30)</div>
+          </div>
+          <span class="week-chip">${st.data.semanaTexto || "1 de 4"}</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-lbl">Exercícios c/ Base</div>
+            <div class="kpi-val">${validIni}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Progressão Média</div>
+            <div class="kpi-val acc">${(avgPct * 100).toFixed(1)}%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Maior 1RM Est.</div>
+            <div class="kpi-val">${maxRm > 0 ? maxRm.toFixed(1) + " kg" : "—"}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Semana Atual</div>
+            <div class="kpi-val">${st.data.semanaTexto || "1 de 4"}</div>
+          </div>
+        </div>
+      `;
+
+      if (!evList.length) {
+        html += `<div class="card"><div class="card-head"><div class="ex-meta">Preencha cargas ou selecione exercícios-chave na aba EVOLUÇÃO DE CARGAS da planilha.</div></div></div>`;
+      } else {
+        evList.forEach(item => {
+          const dKg = (typeof item.progKg === "number") ? item.progKg : 0;
+          const dPct = (typeof item.progPct === "number") ? (item.progPct * 100) : 0;
+          const sign = dKg > 0 ? "+" : "";
+          html += `
+            <div class="ev-item">
+              <div class="ev-top">
+                <div>
+                  <div class="ev-name">${item.exercicio}</div>
+                  <div class="ex-meta">${item.grupo || "Grupo muscular"}</div>
+                </div>
+                <div class="ev-delta ${dKg < 0 ? "neg" : ""}">${sign}${dKg.toFixed(1)} kg (${sign}${dPct.toFixed(1)}%)</div>
+              </div>
+              <div class="ev-row">
+                <div><small>INICIAL</small><strong>${item.cargaInicial != null ? item.cargaInicial + " kg" : "—"}</strong></div>
+                <div><small>ATUAL</small><strong>${item.cargaAtual != null ? item.cargaAtual + " kg" : "—"}</strong></div>
+                <div><small>MAIOR</small><strong>${item.maiorCarga != null ? item.maiorCarga + " kg" : "—"}</strong></div>
+                <div><small>1RM EST.</small><strong>${item.rm1Est != null ? item.rm1Est.toFixed(1) + " kg" : "—"}</strong></div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `<div class="chart-card"><div style="font-size:12px;font-weight:800;margin-bottom:4px;">MAIOR CARGA POR EXERCÍCIO (KG)</div>`;
+        evList.forEach(item => {
+          const mc = Number(item.maiorCarga) || 0;
+          const pctW = Math.min(100, Math.round((mc / maxCargaGlobal) * 100));
+          html += `
+            <div class="bar-row">
+              <div class="bar-lbl"><span>${item.exercicio}</span><strong>${mc > 0 ? mc + " kg" : "—"}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pctW}%"></div></div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      document.getElementById("mainContent").innerHTML = html;
+      document.getElementById("btnSave").style.display = "none";
+    }
+
+    function render() {
+      const d = st.data;
+      document.getElementById("subHeader").textContent = `${d.aluno || "Aluno"} · ${d.objetivo || "Treino"}`;
+
+      const keys = Object.keys(d.treinos || {});
+      document.getElementById("tabsBar").innerHTML =
+        keys.map(k => `
+          <button class="tab-btn ${k === st.tab ? "active" : ""}" onclick="st.tab='${k}';render()">
+            ${d.treinos[k].titulo}
+          </button>
+        `).join("") +
+        `<button class="tab-btn ${st.tab === "EVOLUCAO" ? "active" : ""}" onclick="st.tab='EVOLUCAO';render()">EVOLUÇÃO</button>`;
+
+      if (st.tab === "EVOLUCAO") {
+        renderEvolucao();
+        return;
+      }
+
+      document.getElementById("btnSave").style.display = "block";
+      const w = d.treinos[st.tab];
+      if (!w) {
+        document.getElementById("mainContent").innerHTML = `<p style="color:var(--muted);text-align:center;">Sem exercícios neste treino.</p>`;
+        return;
+      }
+
+      const semNum = (w.exercicios[0] && w.exercicios[0].semanaAtiva) || 1;
+      let out = `
+        <div class="session-banner">
+          <div>
+            <strong>${w.titulo}${w.dia ? " · " + w.dia : ""}</strong>
+            <div style="color:var(--muted);margin-top:2px;">${w.foco || "Prescrição ativa"}</div>
+          </div>
+          <span class="week-chip">SEMANA ${semNum} DE 4</span>
+        </div>
+      `;
+
+      w.exercicios.forEach((ex, idx) => {
+        const cKey = `${w.id}-${idx}`;
+        const isOpen = !!st.open[cKey];
+        const mk = maxKgEx(ex);
+        const show50 = ex.preparo === "Aquec. + Reconh." || ex.preparo === "Só Aquec. (50%)";
+        const show70 = ex.preparo === "Aquec. + Reconh." || ex.preparo === "Só Reconh. (70%)";
+
+        let prepHtml = "";
+        if (show50) {
+          prepHtml += `<div class="prep-tag">50% (8–12): <span>${mk > 0 ? roundHalf(mk * 0.5) + " kg" : "—"}</span></div>`;
+        }
+        if (show70) {
+          prepHtml += `<div class="prep-tag">70% (3–5): <span>${mk > 0 ? roundHalf(mk * 0.7) + " kg" : "—"}</span></div>`;
+        }
+        if (ex.baseAnterior > 0) {
+          prepHtml += `<div class="prep-tag">Base: <span>${ex.baseAnterior} kg</span></div>`;
+        }
+
+        let rowsHtml = "";
+        for (let s = 0; s < ex.seriesValidas; s++) {
+          const k = `${ex.rowCargas}-${s}`;
+          const cur = st.vals[k] || { kg: "", reps: "" };
+          const prevSet = (ex.setsAnteriores && ex.setsAnteriores[s]) ? ex.setsAnteriores[s] : null;
+          const phKg = (prevSet && prevSet.kg !== "") ? prevSet.kg : (ex.baseAnterior || "kg");
+          const phRp = (prevSet && prevSet.reps !== "") ? prevSet.reps : ex.reps;
+          const isDone = !!st.done[k];
+
+          rowsHtml += `
+            <div class="set-row">
+              <div class="s-num">${s + 1}</div>
+              <input class="in-box" type="number" inputmode="decimal" step="0.5"
+                     placeholder="${phKg}" value="${cur.kg}"
+                     onchange="setVal(${ex.rowCargas}, ${s}, 'kg', this.value)" />
+              <input class="in-box" type="number" inputmode="numeric"
+                     placeholder="${phRp}" value="${cur.reps}"
+                     onchange="setVal(${ex.rowCargas}, ${s}, 'reps', this.value)" />
+              <button class="btn-ok ${isDone ? "done" : ""}" onclick="toggleDone('${k}', ${ex.descansoSeg})">✓</button>
+            </div>
+          `;
+        }
+
+        out += `
+          <div class="card ${isOpen ? "open" : ""}">
+            <div class="card-head" onclick="toggleCard('${cKey}')">
+              <div class="card-left">
+                <span class="ord-pill">${ex.ordem}</span>
+                <div>
+                  <div class="ex-title">${ex.nome}</div>
+                  <div class="ex-meta">${ex.seriesValidas}× ${ex.reps} · ${ex.rir} · ${Math.round(ex.descansoSeg / 60)} min</div>
+                </div>
+              </div>
+              <span class="chev">▼</span>
+            </div>
+            <div class="card-body">
+              ${prepHtml ? `<div class="prep-strip">${prepHtml}</div>` : ""}
+              ${ex.obs ? `<div class="obs-note">${ex.obs}</div>` : ""}
+              <div class="quick-actions">
+                <span style="font-size:11px;color:var(--muted);font-weight:700;">SÉRIES VÁLIDAS</span>
+                <button class="btn-repeat" onclick="repeatPrev(${JSON.stringify(ex).replace(/"/g, '&quot;')})">↻ Puxar base/anterior</button>
+              </div>
+              <div class="grid-hdr">
+                <div>SÉR</div>
+                <div>KG</div>
+                <div>REPS</div>
+                <div>OK</div>
+              </div>
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("mainContent").innerHTML = out;
+      document.getElementById("btnSave").dataset.sem = semNum;
+    }
+
+    async function saveWorkout() {
+      const w = st.data.treinos[st.tab];
+      if (!w) return;
+      const semNum = Number(document.getElementById("btnSave").dataset.sem) || 1;
+
+      const registros = w.exercicios.map(ex => {
+        const sets = [];
+        for (let s = 0; s < ex.seriesValidas; s++) {
+          const cur = st.vals[`${ex.rowCargas}-${s}`] || { kg: "", reps: "" };
+          sets.push({ kg: cur.kg, reps: cur.reps });
+        }
+        return { rowCargas: ex.rowCargas, sets: sets };
+      });
+
+      if (!st.apiUrl) {
+        toast("Modo Demo: registrado localmente");
+        return;
+      }
+
+      const btn = document.getElementById("btnSave");
+      btn.disabled = true;
+      btn.textContent = "SALVANDO...";
+
+      try {
+        await fetch(st.apiUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            sheetId: st.sheetId,
+            treinoId: w.id,
+            semanaNum: semNum,
+            registros: registros
+          })
+        });
+        toast("Semana salva na ficha!");
+        setTimeout(() => loadData(), 1200);
+      } catch (e) {
+        toast("Erro ao salvar");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "SALVAR SEMANA NA FICHA";
+      }
+    }
+
+    if (st.apiUrl) loadData();
+    else render();
+  </script>
+</body>
+</html>
